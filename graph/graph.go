@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 
 	"golang.org/x/mod/modfile"
@@ -127,9 +128,13 @@ func (g *Graph) recurseImport(path, srcDir string) {
 
 	pkgType := PkgTypeLocal
 	if pkg.Goroot {
+		slog.Info("stdlib", "pkg", path)
 		pkgType = PkgTypeStdLib
-	} else if g.gomodIdx.HasPrefix(pkg.ImportPath) {
+	} else if pkg.ImportPath != "." && !strings.HasPrefix(pkg.ImportPath, "go.chromium.org/build/siso") { //g.gomodIdx.HasPrefix(pkg.ImportPath) {
+		slog.Info("external", "pkg", path)
 		pkgType = PkgTypeExtLib
+	} else {
+		slog.Info("local", "pkg", path)
 	}
 
 	g.addNode(pkg.ImportPath, pkg.Name, pkgType)
